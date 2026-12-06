@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오행 채움 상자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;500&display=swap">
+<style>
+/* VOICE occasion, quiet and elegant: an old confectioner's seasonal catalogue (after the Toraya DESIGN.md)
+   IDEA your eight characters are sweets in a five-compartment lacquer box; one compartment is empty
+   PICTURE the box itself: five ruled compartments, each holding its characters as pastel squares, the empty one marked
+   COLOUR pure white, ink #111, muted #777, navy #27455c, surface #f2f1f1; each element a seasonal pastel with a deep tone
+   TYPE Noto Serif KR 400 (Mincho) for headings and hanja, Noto Sans KR 400 for text; letter-spacing normal, line-height 1.6
+   LAYOUT centred header; title + form beside the box; pastel verdict band; product-grid of stocks; navy footer */
+:root{color-scheme:light;--ink:#111;--mute:#777;--navy:#27455c;--gray:#f2f1f1;--bd:#cccccc;--div:#e5e7eb;
+--wood:#3a7c4f;--fire:#b53939;--earth:#b8902a;--metal:#6f6f6f;--water:#2f5d8a;
+--wood-p:#d6e2db;--fire-p:#f0dcda;--earth-p:#efe5cc;--metal-p:#e8e7e5;--water-p:#d8e1ea}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff}
+body{color:var(--ink);font:400 16px/1.6 "Noto Sans KR","Yu Gothic Medium","Hiragino Sans","Malgun Gothic",sans-serif;letter-spacing:normal;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--ink)}
+.mc{font-family:"Noto Serif KR","Shippori Mincho","Batang",serif;font-weight:400}
+h1,h2,h3{font-family:"Noto Serif KR","Batang",serif;font-weight:400;margin:0}
+h1{font-size:32px;line-height:1.5}
+h2{font-size:24px;line-height:1.58}
+.wood{--c:var(--wood);--p:var(--wood-p)}.fire{--c:var(--fire);--p:var(--fire-p)}.earth{--c:var(--earth);--p:var(--earth-p)}.metal{--c:var(--metal);--p:var(--metal-p)}.water{--c:var(--water);--p:var(--water-p)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+header{border-bottom:1px solid var(--div);padding:18px 32px;text-align:center}
+.logo{font-family:"Noto Serif KR",serif;font-size:26px;text-decoration:none;letter-spacing:.06em}
+.logo small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:12px;color:var(--mute);letter-spacing:.2em;margin-top:2px}
+header nav{display:flex;justify-content:center;gap:28px;margin-top:10px;flex-wrap:wrap}
+header nav a{font-size:15px;text-decoration:none;padding:4px 0}
+header nav a:hover{text-decoration:underline}
+.sec{padding:96px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:start;padding-top:72px;padding-bottom:96px}
+.hero p{margin:16px 0 32px}
+.date{color:var(--mute);font-size:16px}
+form{display:grid;gap:18px}
+.fld{display:grid;gap:6px}
+.fld>span,.lh>span{font-size:14px;color:var(--mute)}
+.lh{display:flex;justify-content:space-between;align-items:center}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=text],input[type=number],input[type=time],select{height:48px;padding:0 14px;border:1px solid var(--bd);border-radius:0;background:#fff;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+input:disabled{color:#aaa;background:var(--gray)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ymd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.seg{display:flex;height:48px;border:1px solid var(--bd)}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--navy);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--navy);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.chk input{accent-color:var(--navy)}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0}
+.err{color:var(--fire)}
+/* the box */
+.boxwrap{position:sticky;top:24px}
+.boxcap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.boxcap span{font-size:14px;color:var(--mute)}
+.box{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--ink);background:#fff}
+.cell{border-left:1px solid var(--ink);padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:340px}
+.cell:first-child{border-left:0}
+.cell h3{font-size:30px;line-height:1;color:var(--c)}
+.cell .lb{font-size:13px;color:var(--mute);margin-top:-4px}
+.piece{width:100%;max-width:74px;aspect-ratio:1;background:var(--p);display:grid;place-items:center;font-family:"Noto Serif KR",serif;font-size:30px;color:var(--c)}
+.piece small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11px;color:var(--mute);margin-top:-14px}
+.void{width:100%;max-width:74px;aspect-ratio:1;border:1px dashed var(--c);display:grid;place-items:center;font-size:13px;color:var(--c);text-align:center;line-height:1.4}
+.cell.lack{background:var(--p)}
+.cell .n{margin-top:auto;font-family:"Noto Serif KR",serif;font-size:22px}
+.pls{display:flex;gap:18px;margin-top:16px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.pls b{font-family:"Noto Serif KR",serif;font-weight:400;font-size:18px;color:var(--ink);margin-left:4px}
+/* verdict band */
+.band{background:var(--p,var(--gray));padding:72px 0}
+.vgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:center}
+.big{font-family:"Noto Serif KR",serif;font-size:clamp(96px,14vw,160px);line-height:1;color:var(--c)}
+.big small{font-size:24px;color:var(--ink);margin-left:12px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:2px solid var(--bd);border-radius:23px;background:#fff;color:var(--ink);font:700 14px/1.6 "Noto Sans KR",sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.cta:hover{border-color:var(--ink);background:var(--gray)}
+.cta.blk{background:#000;border-color:#000;color:#fff}
+.cta.blk:hover{background:#333}
+.lbl{display:inline-flex;align-items:center;min-height:32px;padding:0 14px;border-radius:23px;font-size:13px;white-space:nowrap}
+.lbl.fun{border:1px dashed var(--ink);background:#fff}
+.lbl.real{background:#000;color:#fff;font-weight:700}
+.hd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.src{color:var(--mute);margin:0 0 40px}
+.src a{color:var(--navy)}
+/* mapping */
+.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:24px 0 0}
+.map{background:var(--gray);padding:20px}
+.map.on{background:var(--p)}
+.map h3{font-size:22px;display:flex;align-items:baseline;gap:8px}
+.map h3 b{font-weight:400;font-size:30px;color:var(--c)}
+.map p{font-size:14px;margin:8px 0}
+.map details{font-size:14px}
+.map summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--navy)}
+.map ul{padding-left:16px;margin:4px 0 0}
+.map em{font-style:normal;color:var(--mute)}
+/* products */
+.gh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:48px 0 20px}
+.gh span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.card{background:var(--p);padding:24px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;transition:opacity .2s}
+.card:hover{opacity:.85}
+.card .cd{color:var(--mute);font-size:14px}
+.card .nm{font-size:20px;line-height:1.6}
+.card .rs{font-family:"Noto Serif KR",serif;font-size:44px;line-height:1;color:var(--c);margin:8px 0 4px}
+.card .rs small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mute);margin-left:6px}
+.card .ind{font-size:14px}
+.card .pr{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ft{margin-top:auto;padding-top:12px;border-top:1px solid rgb(0 0 0/.08);display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.up{color:var(--fire)}.dn{color:var(--water)}
+.empty{background:var(--gray);padding:24px;color:var(--mute)}
+/* share */
+.share{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:72px;align-items:center}
+canvas{width:100%;height:auto;aspect-ratio:1080/1350;display:block;border:1px solid var(--div)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+footer{background:var(--navy);color:#fff;padding:56px 0 64px;font-size:14px}
+footer h3{font-size:16px;margin-bottom:12px}
+footer p{margin:0 0 8px;color:#dfe6ec}
+footer a{color:#fff}
+@media(max-width:1024px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.maps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){.wrap{padding:0 16px}header{padding:14px 16px}h1{font-size:24px}h2{font-size:20px}.sec{padding:64px 0}.hero,.vgrid,.share{grid-template-columns:minmax(0,1fr);gap:40px}.hero{padding-top:40px;padding-bottom:64px}.boxwrap{position:static}.cell{min-height:250px;padding:10px 4px}.cell h3{font-size:24px}.piece{font-size:22px}.grid,.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.share canvas{max-width:400px}}
+@media(max-width:480px){.grid,.maps{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.piece small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#top">오행 채움<small>五 行 · 상 자</small></a>
+  <nav aria-label="섹션"><a href="#box">오행 상자</a><a href="#stocks">채움 종목</a><a href="#map">업종 짝</a><a href="#share">자랑 카드</a></nav>
+</header>
+
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <p class="date" id="today">오늘의 상자</p>
+    <h1>다섯 칸 상자에서<br>비어 있는 한 칸을 채우다</h1>
+    <p>태어난 날과 시간으로 사주의 여덟 글자를 다섯 기운의 칸에 나누어 담습니다. 가장 덜 찬 칸의 기운을, 그 기운에 속하는 업종에서 요즘 힘이 센 코스피 종목으로 채워 봅니다.</p>
+    <form id="f" autocomplete="off">
+      <label class="fld"><span>이름 (자랑 카드에 들어가요)</span><input type="text" id="f-name" maxlength="12" placeholder="홍길동"></label>
+      <div class="two">
+        <div class="fld"><div class="lh"><span>양력 · 음력</span><label class="chk"><input type="checkbox" id="f-leap" disabled>윤달</label></div>
+          <div class="seg" role="radiogroup" aria-label="양력 음력"><label><input type="radio" name="cal" id="f-solar" value="solar" checked>양력</label><label><input type="radio" name="cal" id="f-lunar" value="lunar">음력</label></div></div>
+        <div class="fld"><div class="lh"><span>태어난 시간</span><label class="chk"><input type="checkbox" id="f-notime">모름</label></div><input type="time" id="f-time" aria-label="태어난 시간"></div>
+      </div>
+      <div class="fld"><span>태어난 날</span><div class="ymd"><input type="number" id="f-y" min="1900" max="2099" inputmode="numeric" aria-label="태어난 해"><select id="f-m" aria-label="태어난 달"></select><select id="f-d" aria-label="태어난 날짜"></select></div></div>
+    </form>
+    <p class="note" id="msg"></p>
+  </div>
+  <div class="boxwrap" id="box">
+    <div class="boxcap"><h2>나의 오행 상자</h2><span class="lbl fun">재미로 보는 거예요</span></div>
+    <div class="box" id="cells" role="img"></div>
+    <div class="pls" id="pls"></div>
+  </div>
+</div>
+
+<section class="band" id="verdict"><div class="wrap vgrid">
+  <div class="big" id="big"></div>
+  <div><span class="lbl fun">재미로 보는 거예요</span><h2 id="vt" style="margin-top:14px"></h2><p id="vp"></p><p id="vw" style="color:var(--mute);font-size:14px"></p></div>
+</div></section>
+
+<section class="sec" id="stocks"><div class="wrap">
+  <div class="hd"><h1 id="st">채워 줄 종목</h1><span class="lbl real">실제 주식 데이터</span></div>
+  <p class="src" id="src">점수 데이터를 불러오는 중입니다.</p>
+  <div id="groups"></div>
+</div></section>
+
+<section class="sec" id="map" style="background:#fff;padding-top:0"><div class="wrap">
+  <h2>오행과 업종의 짝</h2>
+  <p style="color:var(--mute);margin:4px 0 0">KRX-DESC의 업종 이름을 다섯 기운에 나누었습니다. 펼치면 각 기운에 넣은 업종과 RS 80점 초과 종목 수가 보입니다.</p>
+  <div class="maps" id="maps"></div>
+</div></section>
+
+<section class="sec" id="share" style="background:var(--gray)"><div class="wrap share">
+  <canvas id="cv" width="1080" height="1350" role="img" aria-label="단톡방 자랑 카드"></canvas>
+  <div>
+    <h1>단톡방 자랑 카드</h1>
+    <p>이름과 비어 있는 칸의 기운, 그 칸을 채워 줄 강한 종목 세 가지를 한 장에 담았습니다.</p>
+    <div class="btns"><button class="cta blk" type="button" id="save">그림으로 저장</button><button class="cta" type="button" id="copy">링크 복사</button></div>
+    <p class="note" id="shareMsg" aria-live="polite"></p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <h3>안내</h3>
+  <p>사주는 재미로 보는 것이며, 오행과 업종의 짝은 전통 오행 분류를 이 사이트가 나름대로 정리한 것입니다. 종목 정보는 투자 권유가 아닙니다.</p>
+  <p id="fsrc">상대강도: <a href="https://dalinaum.github.io/rs/">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔고, 그 사이트의 코드는 쓰지 않았습니다.</p>
+  <p>사주 계산 <a href="https://github.com/golbin/ssaju">ssaju</a> (MIT) · 업종 <a href="https://github.com/FinanceData/FinanceDataReader">FinanceDataReader</a> KRX-DESC (MIT) · <a href="myeongsik.html">자세한 사주 명식</a> · 디자인 시안 2 (화과자 상자형)</p>
+</div></footer>
+
+<script type="module">
+import { $, esc, E, ELS, EL, PK, MIN_RS, boot, drawCard, industriesHTML, lackSentence, chg, chartUrl, kdate, extraNote } from "./js/core.js";
+{
+const COL = { 목: "#3a7c4f", 화: "#b53939", 토: "#b8902a", 금: "#6f6f6f", 수: "#2f5d8a" };
+const PALE = { 목: "#d6e2db", 화: "#f0dcda", 토: "#efe5cc", 금: "#e8e7e5", 수: "#d8e1ea" };
+const T = { bg: "#fff", ink: "#111", mute: "#777", line: "#e5e7eb", col: COL, pale: PALE, head: '"Noto Serif KR",serif', body: '"Noto Sans KR",sans-serif', headW: 400, band: "pale", footer: "#27455c", footerInk: "#fff", kicker: "오행 채움 상자 · 五行" };
+const d = new Date(); $("today").textContent = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} · 오늘의 상자`;
+const card = (s, D) => `<a class="card ${E[s.el].cls}" href="${esc(chartUrl(D, s))}" target="_blank" rel="noopener">
+  <span class="cd">${esc(s.c)}${s.pf ? " · 우선주" : ""}</span><span class="nm">${esc(s.n)}</span>
+  <span class="rs">${s.rs}<small>RS ${chg(s)}</small></span>
+  <span class="ind">${E[s.el].h} ${esc(s.i)}${s.pf ? " (보통주 업종)" : ""}</span>${s.pr ? `<span class="pr" title="${esc(s.pr)}">${esc(s.pr)}</span>` : ""}
+  <span class="ft"><span>1년 ${esc(s.y)}</span><span>${esc(s.p)}원</span></span></a>`;
+function render(st) {
+  const { last, DATA, groups, extra } = st; if (!last) return;
+  const { v, r, cnt, lack } = last, e0 = E[lack[0]];
+  // pieces per element, from the actual characters
+  const chars = { 목: [], 화: [], 토: [], 금: [], 수: [] };
+  for (const [k, lb] of PK) { if (k === "hour" && v.notime) continue; const p = r.pillarDetails[k]; chars[EL[p.stem]].push([p.stem, lb + "간"]); chars[EL[p.branch]].push([p.branch, lb + "지"]); }
+  $("cells").innerHTML = ELS.map(e => `<div class="cell ${e.cls}${lack.includes(e.k) ? " lack" : ""}"><h3>${e.h}</h3><span class="lb">${e.k}</span>
+    ${chars[e.k].length ? chars[e.k].map(([c, l]) => `<div class="piece"><span>${esc(c)}<small>${l}</small></span></div>`).join("") : `<div class="void">빈 칸</div>`}
+    <span class="n">${cnt[e.k]}</span></div>`).join("");
+  $("cells").setAttribute("aria-label", `오행 상자: ${ELS.map(e => `${e.k} ${cnt[e.k]}개`).join(", ")}`);
+  $("pls").innerHTML = PK.map(([k, lb]) => k === "hour" && v.notime ? `<span>${lb}주<b>모름</b></span>` : `<span>${lb}주<b>${esc(r.pillarDetails[k].stem + r.pillarDetails[k].branch)}</b></span>`).join("");
+  $("verdict").className = `band ${e0.cls}`;
+  $("big").innerHTML = `${lack.map(k => E[k].h).join("")}<small>${lack.join("·")}</small>`;
+  $("vt").textContent = `${v.name ? v.name + "님의" : "나의"} 상자에서 채워야 할 기운`;
+  $("vp").textContent = `${lackSentence(last)} 이 기운의 업종에서 요즘 힘이 센 종목을 골라 담았습니다.`;
+  $("vw").innerHTML = lack.map(k => `${E[k].h} ${esc(E[k].why)}`).join("<br>");
+  $("st").textContent = `${lack.map(k => E[k].h).join("·")} 기운을 채워 줄 종목`;
+  if (st.dataError) { $("src").innerHTML = `<span class="err">점수 데이터를 불러오지 못했습니다: ${esc(st.dataError)}</span>`; return; }
+  if (!DATA) return;
+  $("src").innerHTML = `${esc(DATA.rs.date.replace(/-/g, "."))} 기준 · 출처 <a href="${esc(DATA.rs.url)}" target="_blank" rel="noopener">${esc(DATA.rs.title)}</a> (달리나음의 코스피 상대 강도) · 업종 <a href="${esc(DATA.desc.url)}" target="_blank" rel="noopener">FinanceDataReader KRX-DESC</a> · 코스피 ${DATA.stocks.length}종목 중 RS ${MIN_RS}점 초과 ${DATA.n80}종목`;
+  const on = new Set(groups.map(g => g.k));
+  $("groups").innerHTML = groups.map(g => { const e = E[g.k]; return `<div class="gh"><h2>${e.h} ${e.k}의 업종 · ${g.list.length}종목</h2><span>${esc(extraNote(extra, g.k))} RS ${MIN_RS}점 초과, 점수 높은 순</span></div>` + (g.list.length ? `<div class="grid">${g.list.map(s => card(s, DATA)).join("")}</div>` : `<p class="empty">${e.k}(${e.h}) 업종에는 RS ${MIN_RS}점을 넘는 코스피 종목이 없습니다.</p>`); }).join("") + (DATA.unmapped.length ? `<p class="note">어느 오행에도 넣지 않은 업종: ${DATA.unmapped.map(esc).join(", ")}</p>` : "");
+  $("maps").innerHTML = ELS.map(e => { const x = industriesHTML(DATA, e.k); return `<div class="map ${e.cls}${on.has(e.k) ? " on" : ""}"><h3><b>${e.h}</b>${e.k}</h3><p>${esc(e.why)}</p><p style="color:var(--mute)">${esc(e.words)}</p><details${on.has(e.k) ? " open" : ""}><summary>업종 ${x.n}개 · RS 80 초과 ${x.strong}종목</summary>${x.list}</details></div>`; }).join("");
+  $("fsrc").innerHTML = `상대강도 ${esc(DATA.rs.date)} 기준: <a href="${esc(DATA.rs.url)}">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔고, 그 사이트의 코드는 쓰지 않았습니다. 업종: KRX-DESC ${esc(DATA.desc.date)}.`;
+}
+boot({ render, card: st => drawCard($("cv"), st, T) });
+}
+</script>
+</body>
+</html>

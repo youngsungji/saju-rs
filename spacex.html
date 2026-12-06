@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오행 채움 종목</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE mission control: calm, black, exact; the fun part is the launch, the data part is telemetry
+   IDEA the five elements are the five planets they name (목성 화성 토성 금성 수성); your chart is a solar system with one world missing
+   PICTURE a full-bleed night sky with your five planets on their orbits, sized by count, the missing one drawn as a dashed ghost
+   COLOUR pure black #000 and #0a0a0a, white ink, #3a3a3f hairlines; the only colour is each element on its planet, bar and card stripe
+   TYPE Barlow 700 uppercase with positive tracking for Latin display and labels, Noto Sans KR for Korean
+   LAYOUT fixed transparent nav; hero = title and launch console left, planets right; telemetry band; live data band; share band; footer */
+:root{color-scheme:dark;--bg:#000;--soft:#0a0a0a;--ink:#fff;--mute:#a4a4b0;--cool:#f0f0fa;--line:#3a3a3f;
+--wood:#43c57a;--fire:#ff5a3c;--earth:#f2c230;--metal:#b4bac2;--water:#4d8dff;--lack:var(--wood);
+--disp:"Barlow","Noto Sans KR",Arial,sans-serif;--body:"Barlow","Noto Sans KR",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000}
+html{scroll-padding-top:72px}
+body{color:var(--ink);font:400 16px/1.6 var(--body);letter-spacing:.02em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.cap{font:400 12px/2 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+h1,h2{font-family:var(--disp);font-weight:900;text-transform:uppercase;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,64px);line-height:1.08;letter-spacing:.01em}
+h2{font-size:clamp(26px,3.6vw,44px);line-height:1.15;letter-spacing:.01em}
+h3{font:700 17px/1.3 var(--disp);margin:0;letter-spacing:.02em}
+.wood{--c:var(--wood)}.fire{--c:var(--fire)}.earth{--c:var(--earth)}.metal{--c:var(--metal)}.water{--c:var(--water)}
+.wrap{max-width:1200px;margin:0 auto}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.soft{background:var(--soft)}
+/* nav */
+nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px max(5vw,16px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.solid{background:#000;border-bottom-color:var(--line)}
+.mark{font:700 17px/1 var(--disp);letter-spacing:.32em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.mark b{color:var(--lack);font-weight:700}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+nav ul a{font:700 13px/1 var(--disp);letter-spacing:.09em;text-transform:uppercase;text-decoration:none;color:#fff}
+nav ul a:hover{text-decoration:underline}
+/* hero */
+.hero{position:relative;overflow:hidden;min-height:min(100svh,980px);display:grid;align-items:center;padding-top:110px}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"t f" "c f";gap:24px clamp(24px,4vw,56px);align-items:center;width:100%}
+.ht{grid-area:t;align-self:end}
+.ht p{color:var(--cool);max-width:34em;margin:18px 0 0;font-size:17px;line-height:1.7}
+.fig{grid-area:f;position:relative;min-height:540px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font-family:var(--disp)}
+.console{grid-area:c;align-self:start}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:20px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.full{grid-column:1/-1}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px}
+label.cap,.lh .cap{color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:#fff}
+input[type=text],input[type=number],input[type=time],select{height:48px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:#000;width:100%;letter-spacing:.02em}
+input:hover,select:hover{border-color:#6a6a72}
+input:disabled{color:#5a5a62}
+.ymd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.seg{display:inline-flex;align-self:flex-start;border:1px solid var(--line);border-radius:32px;overflow:hidden;height:48px}
+.seg label{display:flex;align-items:center;padding:0 20px;cursor:pointer;font:700 13px/1 var(--disp);letter-spacing:.09em}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#fff;color:#000}
+.seg label:has(input:focus-visible){outline:2px solid #fff;outline-offset:-4px}
+.chk{display:flex;align-items:center;gap:6px;font:500 13px/1 var(--body);cursor:pointer;white-space:nowrap;color:var(--cool)}
+.chk input{width:16px;height:16px;accent-color:#fff}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin:12px 2px 0;line-height:1.6}
+.err{color:var(--fire);font-weight:700}
+/* section heads */
+.shead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:clamp(28px,4vw,48px)}
+.shead .cap{display:block;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 18px;border-radius:32px;font:700 12px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.pill.fun{border:1px dashed #fff}
+.pill.real{border:1px solid #fff}
+.pill span{font-family:"Noto Sans KR",sans-serif;letter-spacing:0;font-weight:500;text-transform:none}
+/* telemetry */
+.tgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.pls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:400px;margin-bottom:36px}
+.pl{display:grid;gap:6px;text-align:center}
+.ch{border:1px solid var(--line);border-top:2px solid var(--c,#555);border-radius:4px;height:60px;display:grid;place-items:center;font:900 28px/1 "Noto Sans KR",sans-serif;color:#fff;background:#000}
+.ch.unk{border-style:dashed;border-top-width:1px;color:#5a5a62}
+.bars{display:grid;gap:18px}
+.bar{display:grid;grid-template-columns:7.2em minmax(0,1fr) 2em;align-items:center;gap:16px}
+.bar .nm{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.bar .nm b{font:900 22px/1 "Noto Sans KR",sans-serif;color:var(--c)}
+.bar .nm span{font:700 12px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase}
+.track{height:10px;background:#16161a;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--c);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar.low .track{background:transparent;border:1px dashed var(--c)}
+.bar .n{font:700 28px/1 var(--disp);text-align:right;font-variant-numeric:tabular-nums}
+.verdict{border:1px solid var(--line);border-radius:4px;padding:clamp(22px,3vw,36px);background:#000}
+.verdict .big{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:14px 0 18px}
+.verdict .big b{font:900 clamp(84px,11vw,136px)/.9 "Noto Sans KR",sans-serif;color:var(--c)}
+.verdict .big span{font:700 15px/1.4 var(--disp);letter-spacing:.14em;text-transform:uppercase;padding-bottom:10px}
+.verdict p{margin:0 0 12px;color:var(--cool)}
+.verdict .sm{font-size:14px;color:var(--mute);margin:0;border-top:1px solid var(--line);padding-top:14px}
+/* live data */
+.src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;margin-bottom:48px}
+.src>div{padding:16px 20px;border-left:1px solid var(--line)}
+.src>div:first-child{border-left:0}
+.src b{display:block;font:700 22px/1.25 var(--disp);letter-spacing:.02em;margin:2px 0 4px}
+.src a,.src small{font-size:13px;color:var(--cool)}
+.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);margin:18px 0 56px}
+.map{padding:18px 16px 16px 0;border-top:2px solid transparent;margin-top:-1px}
+.map+.map{padding-left:16px;border-left:1px solid var(--line)}
+.map.on{border-top-color:var(--c)}
+.map h3{display:flex;align-items:baseline;gap:8px;text-transform:uppercase}
+.map h3 b{font:900 24px/1 "Noto Sans KR",sans-serif;color:var(--c)}
+.map h3 small{font:700 11px/1 var(--disp);letter-spacing:.12em;color:var(--mute)}
+.tag{font:700 11px/1 var(--disp);letter-spacing:.12em;color:var(--c);border:1px solid var(--c);border-radius:32px;padding:4px 8px;margin-left:auto}
+.map p{margin:10px 0;font-size:14px;color:var(--mute);line-height:1.55}
+.map p b{color:#fff;font-weight:500}
+.map details{font-size:13px}
+.map summary{cursor:pointer;font:700 12px/1.3 var(--disp);letter-spacing:.08em;text-transform:uppercase;min-height:36px;display:flex;align-items:center}
+.map ul{margin:6px 0 0;padding-left:16px;line-height:1.6;color:var(--cool)}
+.map li em{font-style:normal;color:var(--mute)}
+.ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 18px}
+.ghead b{font:900 30px/1 "Noto Sans KR",sans-serif;color:var(--c)}
+.ghead span{color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:48px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:1px solid var(--line);border-radius:4px;padding:18px 18px 14px;background:#000;text-decoration:none;color:#fff;position:relative;transition:border-color .2s}
+.card:hover{border-color:#fff}
+.card::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:2px;background:var(--c)}
+.card .nm{font:700 18px/1.3 var(--body)}
+.card .cd{font:500 12px/1.4 var(--disp);letter-spacing:.08em;color:var(--mute)}
+.card .rs{grid-row:span 2;text-align:right;line-height:1}
+.card .rs b{font:700 44px/.9 var(--disp);font-variant-numeric:tabular-nums}
+.card .rs small{display:block;font:700 11px/1 var(--disp);letter-spacing:.12em;color:var(--mute);margin-top:6px;white-space:nowrap}
+.card .ind{grid-column:1/-1;margin-top:12px;font-size:13px;line-height:1.45;color:var(--cool)}
+.card .ind i{font:900 13px/1 "Noto Sans KR",sans-serif;font-style:normal;color:var(--c);margin-right:6px}
+.card .pr{grid-column:1/-1;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.card .ft{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font:500 12px/1 var(--disp);letter-spacing:.06em;color:var(--mute);margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.up{color:var(--fire)}.dn{color:var(--water)}
+.empty{border:1px dashed var(--line);border-radius:4px;padding:22px;color:var(--mute);margin-bottom:48px}
+/* share */
+.sh{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center}
+canvas{width:100%;height:auto;aspect-ratio:1080/1350;border:1px solid var(--line);border-radius:8px;display:block;background:#000}
+.sh p{color:var(--cool);max-width:30em;margin:18px 0 0}
+.btns{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin:32px 0 6px}
+.ghost{height:52px;padding:0 28px;border-radius:32px;border:1px solid #fff;background:transparent;cursor:pointer;font:700 13px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;transition:background .2s,color .2s}
+.ghost:hover{background:var(--cool);color:#000}
+.ghost::after{content:" →"}
+.link{background:none;border:0;padding:12px 0;cursor:pointer;font:700 13px/1 var(--disp);letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+footer{border-top:1px solid var(--line);padding:40px max(5vw,16px) 48px}
+.fcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+footer p{margin:6px 0 0;font-size:13px;line-height:1.7;color:var(--mute)}
+footer .copy{margin-top:32px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:960px){.hgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "f" "c"}.fig{min-height:400px}.tgrid,.sh{grid-template-columns:minmax(0,1fr)}.sh canvas{max-width:440px}.maps{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.map,.map+.map{padding:16px 0;border-left:0;border-bottom:1px solid var(--line)}.fcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav ul{display:none}.hero{padding-top:84px}.fig{min-height:330px}form{grid-template-columns:minmax(0,1fr);padding:16px}.src{grid-template-columns:minmax(0,1fr)}.src>div{border-left:0;border-top:1px solid var(--line)}.src>div:first-child{border-top:0}.cards{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:6.4em minmax(0,1fr) 1.6em;gap:12px}}
+@media(prefers-reduced-motion:no-preference){.orbit-run{animation:spin 240s linear infinite;transform-box:view-box}@keyframes spin{to{transform:rotate(360deg)}}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="주 메뉴">
+  <a class="mark" href="#top">Ohaeng<b>·</b>RS</a>
+  <ul><li><a href="#telemetry">오행</a></li><li><a href="#live">종목</a></li><li><a href="#share">공유</a></li></ul>
+</nav>
+
+<header class="hero band" id="top">
+  <svg class="sky" id="sky" aria-hidden="true"></svg>
+  <div class="wrap hgrid">
+    <div class="ht">
+      <span class="cap">Mission · Five elements × Relative strength</span>
+      <h1>부족한 오행을<br>강한 종목으로 채운다</h1>
+      <p>생년월일시로 사주의 목·화·토·금·수를 세고, 모자란 기운의 업종에서 지금 힘이 센 코스피 종목을 찾아 드려요.</p>
+    </div>
+    <div class="fig" id="fig" role="img" aria-label="다섯 행성으로 그린 오행 분포"><svg id="orbit"></svg></div>
+    <div class="console">
+      <form id="f" autocomplete="off">
+        <label class="fld full"><span class="cap">Name · 이름 (자랑 카드에 들어가요)</span><input type="text" id="f-name" maxlength="12" placeholder="홍길동"></label>
+        <div class="fld"><div class="lh"><span class="cap">Calendar</span><label class="chk"><input type="checkbox" id="f-leap" disabled>윤달</label></div>
+          <div class="seg" role="radiogroup" aria-label="양력 음력"><label><input type="radio" name="cal" id="f-solar" value="solar" checked>양력</label><label><input type="radio" name="cal" id="f-lunar" value="lunar">음력</label></div></div>
+        <div class="fld"><div class="lh"><span class="cap">Time · 태어난 시간</span><label class="chk"><input type="checkbox" id="f-notime">모름</label></div>
+          <input type="time" id="f-time" aria-label="태어난 시간"></div>
+        <div class="fld full"><span class="cap">Date · 태어난 날</span>
+          <div class="ymd"><input type="number" id="f-y" min="1900" max="2099" inputmode="numeric" aria-label="태어난 해"><select id="f-m" aria-label="태어난 달"></select><select id="f-d" aria-label="태어난 날짜"></select></div></div>
+      </form>
+      <p class="note" id="msg"></p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band soft" id="telemetry" aria-labelledby="sajuH"><div class="wrap">
+  <div class="shead"><div><span class="cap">Telemetry · 01</span><h2 id="sajuH">내 사주의 다섯 기운</h2></div><span class="pill fun">For fun <span>재미로 보는 거예요</span></span></div>
+  <div class="tgrid">
+    <div>
+      <div class="pls" id="pls"></div>
+      <div class="bars" id="bars" role="list" aria-label="오행 개수"></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</div></section>
+
+<section class="band" id="live" aria-labelledby="stockH"><div class="wrap">
+  <div class="shead"><div><span class="cap">Live data · 02</span><h2 id="stockH">채워 줄 업종의 강한 종목</h2></div><span class="pill real">Market data <span>실제 주식 데이터</span></span></div>
+  <div class="src" id="src"><div><span class="cap">Status</span><b>점수 데이터를 불러오는 중</b></div></div>
+  <span class="cap">How we matched · 오행과 업종을 이렇게 짝지었어요</span>
+  <div class="maps" id="maps"></div>
+  <div id="groups"></div>
+</div></section>
+
+<section class="band soft" id="share" aria-labelledby="shareH"><div class="wrap sh">
+  <canvas id="cv" width="1080" height="1350" role="img" aria-label="단톡방 자랑 카드"></canvas>
+  <div>
+    <span class="cap">Mission report · 03</span>
+    <h2 id="shareH">단톡방 자랑 카드</h2>
+    <p>내 이름, 부족한 오행, 그 기운을 채워 줄 강한 종목 TOP 3를 한 장에 담았어요. 그림으로 저장해서 올리거나 링크를 보내 보세요.</p>
+    <div class="btns"><button class="ghost" type="button" id="save">그림으로 저장</button><button class="link" type="button" id="copy">링크 복사</button></div>
+    <p class="note" id="shareMsg" aria-live="polite"></p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="fcols">
+    <div><span class="cap">Disclaimer</span><p><b style="color:#fff">사주 부분은 재미로 보는 것</b>이고, 오행과 업종의 짝은 전통 오행 분류를 이 사이트가 나름대로 정리한 것입니다. 종목 카드는 투자 권유가 아니며, 투자 판단과 책임은 본인에게 있습니다.</p></div>
+    <div><span class="cap">Data</span><p id="fsrc">상대강도: <a href="https://dalinaum.github.io/rs/">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔고, 그 사이트의 코드는 쓰지 않았습니다.</p></div>
+    <div><span class="cap">Built with</span><p><a href="https://github.com/golbin/ssaju">ssaju</a> v0.2.0 (MIT) · <a href="https://github.com/FinanceData/FinanceDataReader">FinanceDataReader</a> KRX-DESC (MIT)<br><a href="myeongsik.html">자세한 사주 명식 보기</a></p></div>
+  </div>
+  <p class="copy cap">Ohaeng · RS — 사주 × 상대강도</p>
+</div></footer>
+
+<script type="module">
+import { calculateSaju } from "./vendor/ssaju.mjs";
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EL = {甲:"목",乙:"목",丙:"화",丁:"화",戊:"토",己:"토",庚:"금",辛:"금",壬:"수",癸:"수",子:"수",丑:"토",寅:"목",卯:"목",辰:"토",巳:"화",午:"화",未:"토",申:"금",酉:"금",戌:"토",亥:"수"};
+const ELS = [
+  {k:"목", h:"木", cls:"wood", col:"#43c57a", pl:"목성", en:"Jupiter", orb:4, why:"나무처럼 자라고 뻗는 기운. 생명을 살리고 키우고 가르치는 일.", words:"의약·바이오, 교육·출판, 종이·목재·가구, 섬유·의류"},
+  {k:"화", h:"火", cls:"fire", col:"#ff5a3c", pl:"화성", en:"Mars", orb:3, why:"불처럼 밝히고 퍼지는 기운. 빛·열·전기와 알리는 일.", words:"반도체·전자, 전기·전지·케이블, IT·통신·방송, 화학·석유·가스, 광고·오락"},
+  {k:"토", h:"土", cls:"earth", col:"#f2c230", pl:"토성", en:"Saturn", orb:5, why:"땅처럼 받치고 지키는 기운. 터를 짓고 먹을 것을 내고 믿음을 맡는 일.", words:"건설·부동산, 시멘트·유리, 식품, 보험, 지주·컨설팅"},
+  {k:"금", h:"金", cls:"metal", col:"#b4bac2", pl:"금성", en:"Venus", orb:2, why:"쇠처럼 단단하고 가르는 기운. 금속·기계를 다루고 돈을 맺고 끊는 일.", words:"철강·금속, 기계·자동차·조선·항공기, 방산·정밀기기, 은행·증권·금융"},
+  {k:"수", h:"水", cls:"water", col:"#4d8dff", pl:"수성", en:"Mercury", orb:1, why:"물처럼 흐르고 옮기는 기운. 사람과 물건을 나르고 사고파는 일.", words:"해운·항공·운송·여행, 음료·주류·수산, 도소매·중개, 임대·서비스"}
+];
+const E = Object.fromEntries(ELS.map(e => [e.k, e]));
+// Order matters: the first rule that matches a KRX-DESC 업종 wins.
+const RULES = [
+  ["토", /비금속|시멘트|석회|요업|유리|건설|건물|토목|공사|기반조성|시설물|건축|부동산/],
+  ["금", /금속|철강|비철|주조|기계|자동차|선박|항공기|우주선|운송장비|무기|총포|정밀기기|측정|의료용 기기|금융|은행|저축|증권|신탁|집합투자|경비|경호/],
+  ["화", /반도체|전자|전기|절연선|케이블|전선|전동기|발전기|전지|조명|전구|통신|방송|영상|음향|오디오|영화|컴퓨터|소프트웨어|정보|인터넷|자료처리|호스팅|광고|화학|플라스틱|고무|석유|연료|가스|증기|냉·온수|가정용 기기|가전|오락|유원지|스포츠|연구개발/],
+  ["목", /의약|의료용품|바이오|교육|출판|인쇄|서적|종이|펄프|판지|목재|나무|제재|가구|섬유|직물|방적|봉제|의복|신발|가죽|담배 제조|비료|농약|악기/],
+  ["토", /식품|식료품|곡물|전분|빵|과자|떡|유지|낙농|도축|육류|사료|농·축산물|보험|연금|회사 본부|경영 컨설팅|엔지니어링/],
+  ["수", /운송|해운|해상|항공 여객|물류|화물|여행|숙박|음료|알코올|얼음|수산|어로|어업|도매|소매|중개|판매|임대|서비스/]
+];
+const classify = ind => { if (!ind) return null; for (const [k, re] of RULES) if (re.test(ind)) return k; return null; };
+const MIN_RS = 80;
+const PK = [["hour","시"],["day","일"],["month","월"],["year","연"]];
+const SAMPLE = {name:"", cal:"solar", leap:false, y:2001, m:11, d:3, time:"14:20", notime:false};
+const KEY = "ohaeng-rs-form-v1";
+const josa = (w, a, b) => (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? a : b;
+let DATA = null, last = null;
+
+for (let i = 1; i <= 12; i++) $("f-m").insertAdjacentHTML("beforeend", `<option value="${i}">${i}월</option>`);
+for (let i = 1; i <= 31; i++) $("f-d").insertAdjacentHTML("beforeend", `<option value="${i}">${i}일</option>`);
+
+/* ---- sky: seeded stars ---- */
+const rnd = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const drawSky = () => {
+  const s = $("sky"), W = s.clientWidth, H = s.clientHeight, r = rnd(42);
+  let out = "";
+  for (let i = 0, n = Math.round(W * H / 5200); i < n; i++) {
+    const big = r() > .93;
+    out += `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H).toFixed(1)}" r="${big ? 1.3 : .7}" fill="#fff" opacity="${(big ? .9 : .25 + r() * .45).toFixed(2)}"/>`;
+  }
+  s.innerHTML = out;
+};
+const skyRO = new ResizeObserver(drawSky); skyRO.observe($("sky"));
+
+/* ---- orbit: five planets sized by count ---- */
+function drawOrbit() {
+  const s = $("orbit"); if (!last) return;
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const { cnt, lack, r, v } = last, cx = W / 2, cy = H / 2;
+  const small = W < 520, ry = small ? .74 : .5;
+  const maxR = Math.min(W / 2 - (small ? 40 : 70), (H / 2 - 40) / ry);
+  let g = "";
+  for (let i = 1; i <= 5; i++) { const a = maxR * (.24 + i * .152); g += `<ellipse cx="${cx}" cy="${cy}" rx="${a}" ry="${a * ry}" fill="none" stroke="#3a3a3f" stroke-width="1"/>`; }
+  const ds = r.pillarDetails.day.stem;
+  g += `<circle cx="${cx}" cy="${cy}" r="${small ? 22 : 30}" fill="#fff"/><text x="${cx}" y="${cy + (small ? 8 : 11)}" text-anchor="middle" font-size="${small ? 22 : 30}" font-weight="900" fill="#000" style="font-family:'Noto Sans KR',sans-serif">${esc(ds)}</text>`;
+  if (!small) g += `<text x="${cx}" y="${cy + 56}" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.6" fill="#a4a4b0">DAY MASTER · 나</text>`;
+  const ANG = { 1: -150, 2: -30, 3: 160, 4: 40, 5: -95 };
+  for (const e of ELS) {
+    const a = maxR * (.24 + e.orb * .152), t = ANG[e.orb] * Math.PI / 180;
+    const x = cx + a * Math.cos(t), y = cy + a * ry * Math.sin(t);
+    const n = cnt[e.k], miss = lack.includes(e.k);
+    const rad = (n === 0 ? 13 : 9 + n * 6) * (small ? .78 : 1);
+    if (n === 0) g += `<circle cx="${x}" cy="${y}" r="${rad}" fill="none" stroke="${e.col}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    else g += `<circle cx="${x}" cy="${y}" r="${rad}" fill="${e.col}"/><circle cx="${x - rad * .35}" cy="${y - rad * .35}" r="${rad * .55}" fill="#fff" opacity=".18"/><path d="M${x - rad} ${y} A${rad} ${rad} 0 0 0 ${x + rad} ${y} A${rad} ${rad * .45} 0 0 1 ${x - rad} ${y}Z" fill="#000" opacity=".28"/>`;
+    if (e.k === "토" && n > 0) g += `<ellipse cx="${x}" cy="${y}" rx="${rad * 1.75}" ry="${rad * .42}" fill="none" stroke="${e.col}" stroke-width="1.5" opacity=".8"/>`;
+    const ly = Math.sin(t) < 0 ? y - rad - (e.k === "토" && n > 0 ? 6 : 10) : y + rad + 18, lx = x;
+    g += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="${small ? 11 : 12}" font-weight="700" letter-spacing="1.4" fill="${miss ? e.col : "#fff"}" style="paint-order:stroke;stroke:#000;stroke-width:4px">${e.h} ${e.en.toUpperCase()} ${n}${miss ? " · MISSING" : ""}</text>`;
+  }
+  s.innerHTML = `<g>${g}</g>`;
+  $("fig").setAttribute("aria-label", `다섯 행성으로 그린 오행 분포: ${ELS.map(e => `${e.pl}(${e.k}) ${cnt[e.k]}개`).join(", ")}. 부족한 기운 ${lack.join("·")}`);
+}
+const orbitRO = new ResizeObserver(drawOrbit); orbitRO.observe($("orbit"));
+
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  const v = { ...SAMPLE, ...(s || {}) };
+  $("f-name").value = v.name; $(v.cal === "lunar" ? "f-lunar" : "f-solar").checked = true; $("f-leap").checked = !!v.leap;
+  $("f-y").value = v.y; $("f-m").value = v.m; $("f-d").value = v.d; $("f-time").value = v.time; $("f-notime").checked = !!v.notime;
+  return !s;
+}
+const read = () => ({
+  name: $("f-name").value.trim(), cal: $("f-lunar").checked ? "lunar" : "solar", leap: $("f-leap").checked,
+  y: +$("f-y").value, m: +$("f-m").value, d: +$("f-d").value, time: $("f-time").value || "12:00", notime: $("f-notime").checked
+});
+
+function run(isSample) {
+  const v = read();
+  $("f-leap").disabled = v.cal !== "lunar"; $("f-time").disabled = v.notime;
+  if (!Number.isInteger(v.y) || v.y < 1900 || v.y > 2099) { $("msg").innerHTML = `<span class="err">1900년부터 2099년 사이의 연도를 넣어 주세요.</span>`; return; }
+  const [hh, mm] = v.time.split(":").map(Number);
+  let r;
+  try { r = calculateSaju({ year: v.y, month: v.m, day: v.d, hour: v.notime ? 12 : hh, minute: v.notime ? 0 : mm, calendar: v.cal, leap: v.cal === "lunar" && v.leap, timezone: "Asia/Seoul" }); }
+  catch (e) { $("msg").innerHTML = `<span class="err">계산할 수 없는 날짜예요: ${esc(e.message)}</span>`; return; }
+  if (!isSample) try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {}
+  $("msg").textContent = isSample ? "예시로 2001년 11월 3일 오후 2시 20분생을 보여 드리고 있어요. 위 칸을 바꾸면 바로 다시 계산돼요."
+    : v.notime ? "태어난 시간을 모르면 시주를 빼고 여섯 글자로 셉니다." : "";
+  const cnt = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
+  for (const [k] of PK) { if (k === "hour" && v.notime) continue; const p = r.pillarDetails[k]; cnt[p.element.stem]++; cnt[p.element.branch]++; }
+  const min = Math.min(...Object.values(cnt));
+  const lack = ELS.filter(e => cnt[e.k] === min).map(e => e.k);
+  last = { v, r, cnt, lack, min };
+  renderSaju();
+  drawOrbit();
+  renderStocks();
+}
+
+function renderSaju() {
+  const { v, r, cnt, lack, min } = last;
+  document.documentElement.style.setProperty("--lack", `var(--${E[lack[0]].cls})`);
+  $("pls").innerHTML = PK.map(([k, lb]) => {
+    if (k === "hour" && v.notime) return `<div class="pl"><span class="cap">${lb}주</span><div class="ch unk">?</div><div class="ch unk">?</div></div>`;
+    const p = r.pillarDetails[k];
+    return `<div class="pl"><span class="cap">${lb}주</span><div class="ch ${E[EL[p.stem]].cls}">${esc(p.stem)}</div><div class="ch ${E[EL[p.branch]].cls}">${esc(p.branch)}</div></div>`;
+  }).join("");
+  const top = Math.max(4, ...Object.values(cnt));
+  $("bars").innerHTML = ELS.map(e => `<div class="bar ${e.cls}${lack.includes(e.k) ? " low" : ""}" role="listitem" aria-label="${e.k} ${cnt[e.k]}개">
+    <div class="nm"><b>${e.h}</b><span>${e.k} · ${e.en}</span></div><div class="track"><i style="width:${cnt[e.k] / top * 100}%"></i></div><span class="n">${cnt[e.k]}</span></div>`).join("");
+  const total = v.notime ? 6 : 8;
+  const names = lack.map(k => `${k}(${E[k].h})`).join("·");
+  $("verdict").innerHTML = `<span class="cap">${esc(v.name ? v.name + "님에게" : "나에게")} 부족한 기운</span>
+    <div class="big ${E[lack[0]].cls}">${lack.map(k => `<b class="${E[k].cls}">${E[k].h}</b>`).join("")}<span>${lack.map(k => E[k].en).join(" · ")}<br>Missing</span></div>
+    <p><b style="color:#fff">${esc(names)}</b>${josa(lack.at(-1), "이", "가")} ${min === 0 ? `${total}글자 중 하나도 없어요.` : `${total}글자 중 ${min}개로 가장 적어요.`} 이 기운의 업종에서 요즘 힘이 센 종목으로 채워 볼게요.</p>
+    <p class="sm">${lack.map(k => `${E[k].h} ${esc(E[k].why)}`).join("<br>")}</p>`;
+}
+
+function rsCard(s) {
+  const e = E[s.el];
+  const d = s.d > 0 ? `<span class="up">▲${s.d}</span>` : s.d < 0 ? `<span class="dn">▼${-s.d}</span>` : `<span>–</span>`;
+  return `<a class="card ${e.cls}" href="${esc(DATA.rs.site)}charts/kospi/${encodeURIComponent(s.c)}.html" target="_blank" rel="noopener">
+    <div class="nm">${esc(s.n)}</div><div class="rs"><b>${s.rs}</b><small>RS ${d}</small></div>
+    <div class="cd">${esc(s.c)}${s.pf ? " · 우선주" : ""}</div>
+    <div class="ind"><i>${e.h}</i>${esc(s.i)}${s.pf ? " <span style=\"color:var(--mute)\">(보통주 업종)</span>" : ""}</div>
+    ${s.pr ? `<div class="pr" title="${esc(s.pr)}">${esc(s.pr)}</div>` : ""}
+    <div class="ft"><span>1Y ${esc(s.y)}</span><span>${esc(s.p)}원</span></div></a>`;
+}
+
+function picks() {
+  if (!DATA || !last) return { groups: [], top3: [], extra: [] };
+  const strong = DATA.stocks.filter(s => s.rs > MIN_RS && s.el);
+  let targets = [...last.lack], extra = [];
+  const order = ELS.map(e => e.k).sort((a, b) => last.cnt[a] - last.cnt[b]);
+  if (!strong.some(s => targets.includes(s.el))) {
+    const next = order.find(k => !targets.includes(k) && strong.some(s => s.el === k));
+    if (next) { extra = [next]; targets.push(next); }
+  }
+  const groups = targets.map(k => ({ k, list: strong.filter(s => s.el === k).sort((a, b) => b.rs - a.rs || a.n.localeCompare(b.n, "ko")) }));
+  const top3 = groups.flatMap(g => g.list).sort((a, b) => b.rs - a.rs).slice(0, 3);
+  return { groups, top3, extra };
+}
+
+function renderStocks() {
+  if (!last) return;
+  if (!DATA) { drawCard(); return; }
+  const { groups, extra } = picks();
+  const on = new Set(groups.map(g => g.k));
+  $("maps").innerHTML = ELS.map(e => {
+    const inds = Object.entries(DATA.byEl[e.k]).sort((a, b) => b[1].strong - a[1].strong || b[1].all - a[1].all);
+    const strongN = inds.reduce((t, [, x]) => t + x.strong, 0);
+    return `<div class="map ${e.cls}${on.has(e.k) ? " on" : ""}"><h3><b>${e.h}</b>${e.k}<small>${e.en}</small>${last.lack.includes(e.k) ? `<span class="tag">Missing</span>` : ""}</h3>
+      <p>${esc(e.why)}<br><b>${esc(e.words)}</b></p>
+      <details${on.has(e.k) ? " open" : ""}><summary>업종 ${inds.length}개 · ${MIN_RS}점 초과 ${strongN}종목</summary>
+      <ul>${inds.map(([n, x]) => `<li>${esc(n)} <em>${x.strong}/${x.all}</em></li>`).join("")}</ul></details></div>`;
+  }).join("");
+  $("groups").innerHTML = groups.map(g => {
+    const e = E[g.k];
+    const head = `<div class="ghead ${e.cls}"><b>${e.h}</b><h3>${e.k} 업종 · RS ${MIN_RS}점 초과 코스피 ${g.list.length}종목</h3><span>${extra.includes(g.k) ? "부족한 오행 업종에 해당 종목이 없어 다음으로 적은 기운으로 대신했어요 · " : ""}점수 높은 순</span></div>`;
+    return head + (g.list.length ? `<div class="cards">${g.list.map(rsCard).join("")}</div>` : `<div class="empty">${e.k}(${e.h}) 업종에는 지금 RS ${MIN_RS}점을 넘는 코스피 종목이 없어요.</div>`);
+  }).join("") + (DATA.unmapped.length ? `<p class="note">어느 오행에도 넣지 않은 업종: ${DATA.unmapped.map(esc).join(", ")}</p>` : "");
+  drawCard();
+}
+
+function prepare(d) {
+  d.byEl = Object.fromEntries(ELS.map(e => [e.k, {}]));
+  const un = new Set();
+  for (const s of d.stocks) {
+    s.el = classify(s.i);
+    if (!s.el) { if (s.i) un.add(s.i); continue; }
+    const m = d.byEl[s.el][s.i] ||= { all: 0, strong: 0 };
+    m.all++; if (s.rs > MIN_RS) m.strong++;
+  }
+  d.unmapped = [...un];
+  const kd = iso => { const [y, m, dd] = iso.split("-").map(Number); return `${y}년 ${m}월 ${dd}일`; };
+  const n80 = d.stocks.filter(s => s.rs > MIN_RS).length;
+  $("src").innerHTML = `<div><span class="cap">Score date · 점수 기준일</span><b>${esc(kd(d.rs.date))}</b><a href="${esc(d.rs.url)}" target="_blank" rel="noopener">${esc(d.rs.title || "코스피 상대강도")}</a> <small>· 달리나음의 코스피 상대 강도</small></div>
+    <div><span class="cap">Industry · 업종</span><b>KRX-DESC</b><a href="${esc(d.desc.url)}" target="_blank" rel="noopener">FinanceDataReader ${esc(d.desc.date)}</a></div>
+    <div><span class="cap">Universe · 대상</span><b>${n80} / ${d.stocks.length}</b><small>코스피 전 종목 중 RS ${MIN_RS}점 초과</small></div>`;
+  $("fsrc").innerHTML = `상대강도 ${esc(d.rs.date)} 기준: <a href="${esc(d.rs.url)}">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔고, 그 사이트의 코드는 쓰지 않았습니다. 업종: KRX-DESC ${esc(d.desc.date)}.`;
+}
+
+/* ---- share card ---- */
+function fit(x, text, max, size, weight, family) {
+  let s = size;
+  do { x.font = `${weight} ${s}px ${family}`; s -= 2; } while (x.measureText(text).width > max && s > 18);
+}
+async function drawCard() {
+  if (!last) return;
+  try { await Promise.all([document.fonts.load('900 100px "Noto Sans KR"'), document.fonts.load('700 40px "Barlow"'), document.fonts.load('400 24px "Noto Sans KR"'), document.fonts.load('700 40px "Noto Sans KR"')]); } catch {}
+  const cv = $("cv"), x = cv.getContext("2d"), W = 1080, H = 1350;
+  const SANS = '"Barlow","Noto Sans KR",Arial,sans-serif', KR = '"Noto Sans KR",sans-serif';
+  const { v, cnt, lack } = last, e = E[lack[0]];
+  const { top3 } = picks();
+  x.clearRect(0, 0, W, H); x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+  const r = rnd(7);
+  for (let i = 0; i < 260; i++) { x.globalAlpha = .2 + r() * .6; x.fillStyle = "#fff"; x.beginPath(); x.arc(r() * W, r() * 560, r() > .92 ? 2 : 1, 0, Math.PI * 2); x.fill(); }
+  x.globalAlpha = 1;
+  // planet of the missing element, cropped at top right
+  const px = 900, py = 250, pr = 230;
+  x.save(); x.beginPath(); x.arc(px, py, pr, 0, Math.PI * 2); x.clip();
+  if (cnt[e.k] === 0) { x.restore(); x.strokeStyle = e.col; x.lineWidth = 4; x.setLineDash([16, 14]); x.beginPath(); x.arc(px, py, pr, 0, Math.PI * 2); x.stroke(); x.setLineDash([]); }
+  else { x.fillStyle = e.col; x.fillRect(px - pr, py - pr, pr * 2, pr * 2); x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.arc(px + 90, py + 70, pr, 0, Math.PI * 2); x.fill(); x.restore(); }
+  x.fillStyle = e.col; x.font = `900 220px ${KR}`; x.textAlign = "center"; x.fillText(e.h, px, py + 78); x.textAlign = "left";
+  x.fillStyle = "#a4a4b0"; x.font = `700 24px ${SANS}`; x.fillText("MISSION REPORT · 오행 채움 카드", 70, 110);
+  x.fillStyle = "#fff"; fit(x, `${v.name || "나"}의 오행 채움 카드`, 560, 60, 900, KR); x.fillText(`${v.name || "나"}의 오행 채움 카드`, 70, 190);
+  x.fillStyle = "#a4a4b0"; x.font = `700 24px ${SANS}`; x.fillText("MISSING ELEMENT · 부족한 오행", 70, 300);
+  x.fillStyle = e.col; x.font = `900 120px ${KR}`; x.fillText(lack.map(k => E[k].h).join(""), 64, 430);
+  const lw = x.measureText(lack.map(k => E[k].h).join("")).width;
+  x.fillStyle = "#fff"; x.font = `700 34px ${SANS}`; x.fillText(lack.map(k => `${k} ${E[k].en.toUpperCase()}`).join(" · "), 64 + lw + 28, 420);
+  // mini telemetry
+  const bw = (W - 140 - 4 * 18) / 5;
+  ELS.forEach((el, i) => {
+    const bx = 70 + i * (bw + 18), by = 486;
+    x.fillStyle = "#16161a"; x.fillRect(bx, by, bw, 8);
+    x.fillStyle = el.col; x.fillRect(bx, by, bw * Math.min(cnt[el.k], 4) / 4, 8);
+    x.fillStyle = cnt[el.k] ? "#fff" : el.col; x.font = `700 22px ${SANS}`; x.fillText(`${el.h} ${cnt[el.k]}`, bx, by + 42);
+  });
+  x.fillStyle = "#3a3a3f"; x.fillRect(70, 580, W - 140, 1);
+  x.fillStyle = "#fff"; x.font = `900 40px ${KR}`; x.fillText("채워 줄 강한 종목 TOP 3", 70, 650);
+  x.fillStyle = "#a4a4b0"; x.font = `700 22px ${SANS}`;
+  x.fillText(DATA ? `KOSPI RELATIVE STRENGTH · ${DATA.rs.date.replace(/-/g, ".")}` : "점수 데이터를 불러오지 못했어요", 70, 692);
+  for (let i = 0; i < 3; i++) {
+    const s = top3[i], y = 730 + i * 150;
+    x.fillStyle = "#3a3a3f"; x.fillRect(70, y + 150, W - 140, 1);
+    x.fillStyle = "#a4a4b0"; x.font = `700 30px ${SANS}`; x.fillText(`0${i + 1}`, 70, y + 86);
+    if (!s) { x.font = `500 30px ${KR}`; x.fillText("해당 종목 없음", 150, y + 86); continue; }
+    const se = E[s.el];
+    x.fillStyle = se.col; x.fillRect(136, y + 40, 4, 70);
+    x.fillStyle = "#fff"; fit(x, s.n, 580, 50, 700, KR); x.fillText(s.n, 164, y + 82);
+    x.fillStyle = "#a4a4b0"; fit(x, `${se.h} ${s.i}`, 600, 26, 400, KR); x.fillText(`${se.h} ${s.i}`, 164, y + 122);
+    x.textAlign = "right"; x.fillStyle = "#fff"; x.font = `700 92px ${SANS}`; x.fillText(String(s.rs), W - 70, y + 108);
+    x.fillStyle = "#a4a4b0"; x.font = `700 20px ${SANS}`; x.fillText("RS", W - 70, y + 36); x.textAlign = "left";
+  }
+  x.fillStyle = "#a4a4b0"; x.font = `400 22px ${KR}`;
+  x.fillText("사주는 재미로 보는 거예요 · 종목은 투자 권유가 아닙니다", 70, 1250);
+  x.font = `700 20px ${SANS}`; x.fillText("SOURCE · 달리나음의 코스피 상대 강도 · FINANCEDATAREADER KRX-DESC", 70, 1290);
+}
+
+$("save").addEventListener("click", () => {
+  const msg = $("shareMsg");
+  try {
+    $("cv").toBlob(b => {
+      if (!b) { msg.textContent = "그림을 만들지 못했어요."; return; }
+      const a = document.createElement("a"), u = URL.createObjectURL(b);
+      a.href = u; a.download = `오행채움카드-${(last?.v.name || "나")}.png`; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000);
+      msg.textContent = "그림 파일을 저장했어요. 휴대폰에서는 다운로드 폴더나 사진첩을 확인해 보세요.";
+    }, "image/png");
+  } catch (err) { msg.textContent = "이 브라우저에서는 저장할 수 없어요. 카드를 길게 눌러 저장해 보세요."; }
+});
+$("copy").addEventListener("click", async () => {
+  const url = location.href.split("#")[0].split("?")[0], msg = $("shareMsg");
+  try { await navigator.clipboard.writeText(url); msg.textContent = `링크를 복사했어요: ${url}`; }
+  catch { msg.textContent = `복사가 막혀 있어요. 이 주소를 직접 복사해 주세요: ${url}`; }
+});
+const nav = $("nav");
+const onScroll = () => nav.classList.toggle("solid", scrollY > 40);
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+$("f").addEventListener("input", () => run(false));
+$("f").addEventListener("change", () => run(false));
+$("f").addEventListener("submit", ev => { ev.preventDefault(); run(false); });
+
+run(load());
+fetch("data/stocks.json").then(res => { if (!res.ok) throw new Error(res.status); return res.json(); })
+  .then(d => { DATA = d; prepare(d); renderStocks(); })
+  .catch(err => { $("src").innerHTML = `<div><span class="cap">Error</span><span class="err">점수 데이터(data/stocks.json)를 불러오지 못했어요: ${esc(err.message)}</span></div>`; });
+}
+</script>
+</body>
+</html>

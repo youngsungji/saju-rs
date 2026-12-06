@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오행 마켓 브리핑</title>
+<style>
+/* VOICE work: a financial newspaper's markets page — dense, ruled, no decoration (after the Nikkei DESIGN.md)
+   IDEA the result is printed as tomorrow's market column: a data headline, a chart box, a ranking sidebar, a list of names
+   PICTURE the five-element bar chart drawn like a newspaper chart box (thin bars, gridlines, values at the ends)
+   COLOUR white, text #333/#5C5C5C/#757575, navy #003E70, orange CTA #F58700, link #326691, red pill #EB1400; element colours only in the chart
+   TYPE system UI stack, no web fonts, letter-spacing normal; headline scale 27/24/20/18/16
+   LAYOUT sticky masthead; main column + sidebar; chart section; mapping table; ruled stock list; share; navy footer */
+:root{color-scheme:light;--t:#333;--t2:#5C5C5C;--t3:#757575;--navy:#003E70;--orange:#F58700;--link:#326691;--red:#EB1400;--cta:#0068BC;--bg2:#F8F8F8;--rule:#e2e2e2;
+--wood:#2e8b57;--fire:#d0402b;--earth:#d9a400;--metal:#8c8c8c;--water:#0068BC}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff}
+body{color:var(--t);font:400 16px/1.5 -apple-system,"system-ui","Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",Oxygen,sans-serif;letter-spacing:normal;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--link)}
+.wood{--c:var(--wood)}.fire{--c:var(--fire)}.earth{--c:var(--earth)}.metal{--c:var(--metal)}.water{--c:var(--water)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(3vw,16px)}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--rule);box-shadow:0 1px 2px rgb(0 0 0/.04)}
+.mast{display:flex;align-items:center;gap:20px;height:56px}
+.logo{font-size:21px;font-weight:700;color:var(--t);text-decoration:none;white-space:nowrap}
+.logo b{color:var(--navy)}
+.mast nav{display:flex;gap:18px;flex:1;overflow-x:auto}
+.mast nav a{font-size:13px;font-weight:700;color:var(--t);text-decoration:none;white-space:nowrap;padding:6px 0}
+.mast nav a:hover{color:var(--link)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border:0;border-radius:2px;font:700 12px/1 inherit;font-family:inherit;color:#fff;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.or{background:var(--orange)}.btn.nv{background:var(--navy)}
+.btn.lg{height:44px;font-size:14px;padding:0 20px}
+.pill{display:inline-block;background:var(--red);color:#fff;font-size:13px;font-weight:700;line-height:13px;padding:3px 8px;border-radius:16px;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--t2);background:var(--bg2);border:1px solid var(--rule);border-radius:2px;padding:2px 8px;white-space:nowrap}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;padding:24px 0 28px;border-bottom:1px solid var(--rule)}
+.kick{font-size:14px;font-weight:700;color:var(--navy);margin:0 0 6px}
+h1{font-size:27px;line-height:1.35;font-weight:700;margin:0}
+.ex{font-size:14px;line-height:1.65;color:var(--t2);margin:10px 0 18px}
+form{background:var(--bg2);border:1px solid var(--rule);border-radius:2px;padding:14px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1.8fr) minmax(0,1fr);gap:10px 12px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>span,.lh>span{font-size:12px;font-weight:700;color:var(--t2)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:6px}
+input,select{font:inherit;font-size:16px;color:var(--t)}
+input[type=text],input[type=number],input[type=time],select{height:40px;padding:0 8px;border:1px solid #ccc;border-radius:2px;background:#fff;width:100%}
+input:focus,select:focus{outline:2px solid var(--cta);outline-offset:-1px}
+.ymd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:4px}
+.seg{display:flex;border:1px solid #ccc;border-radius:2px;overflow:hidden;height:40px;background:#fff}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--navy);color:#fff;font-weight:700}
+.seg label:has(input:focus-visible){outline:2px solid var(--cta);outline-offset:-2px}
+.chk{display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;white-space:nowrap}
+.note{font-size:12px;line-height:1.65;color:var(--t3);margin:8px 0 0}
+.err{color:var(--red);font-weight:700}
+aside h2,.sec h2{font-size:20px;line-height:1.5;font-weight:700;margin:0;padding-bottom:6px;border-bottom:2px solid var(--t);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--rule)}
+.rank .no{font-size:22px;font-weight:700;color:var(--navy)}
+.rank a{font-size:18px;font-weight:700;color:var(--t);text-decoration:none;line-height:1.35}
+.rank a:hover{color:var(--link);text-decoration:underline}
+.rank small{display:block;font-size:12px;color:var(--t3);font-weight:400;margin-top:2px}
+.rank .rs{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.rank .rs small{text-align:right}
+.srcbox{margin-top:16px;font-size:12px;line-height:1.65;color:var(--t3);background:var(--bg2);border-radius:2px;padding:10px 12px}
+.srcbox b{color:var(--t)}
+.sec{padding:28px 0;border-bottom:1px solid var(--rule)}
+.sec h2{margin-bottom:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px}
+.chart{border:1px solid var(--rule);border-radius:2px;padding:14px 16px 10px}
+.chart .cap{font-size:12px;color:var(--t3);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2.2em;gap:10px;align-items:center;height:38px}
+.bar b{font-size:16px;font-weight:700;white-space:nowrap}
+.bar b i{font-style:normal;color:var(--c);margin-right:4px}
+.track{height:16px;position:relative;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#ececec calc(25% - 1px) 25%)}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.bar.low .track i{background:none}
+.bar.low b{color:var(--red)}
+.bar .n{font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:5.6em minmax(0,1fr) 2.2em;gap:10px;font-size:11px;color:var(--t3)}
+.axis span{display:flex;justify-content:space-between}
+.pls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);border-radius:2px;margin-bottom:14px;text-align:center}
+.pl{display:grid;border-left:1px solid var(--rule)}
+.pl:first-child{border-left:0}
+.plh{font-size:12px;color:var(--t3);background:var(--bg2);padding:4px 0;border-bottom:1px solid var(--rule)}
+.ch{font-size:26px;font-weight:700;padding:6px 0;color:var(--c,#999);font-family:"Noto Serif CJK KR","Batang",serif}
+.ch+.ch{border-top:1px solid var(--rule)}
+.ch.unk{color:#bbb}
+.verdict p{margin:0 0 10px;font-size:16px;line-height:1.65}
+.verdict .lead{font-size:20px;font-weight:700;line-height:1.5}
+.verdict .lead i{font-style:normal;color:var(--c)}
+.verdict small{display:block;font-size:14px;line-height:1.65;color:var(--t2)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65}
+th{font-size:12px;color:var(--t3);font-weight:700;text-align:left;padding:6px 8px;border-bottom:1px solid var(--t)}
+td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td b i{font-style:normal;color:var(--c);margin-right:4px}
+tr.on td{background:#fff8ee}
+details summary{cursor:pointer;color:var(--link);font-size:13px}
+details ul{margin:6px 0 0;padding-left:16px;font-size:13px;color:var(--t2)}
+details em{font-style:normal;color:var(--t3)}
+.gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0 0 4px}
+.gh h3{font-size:18px;margin:0}
+.gh span{font-size:12px;color:var(--t3)}
+.list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px;margin-bottom:24px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:14px 0;border-top:1px solid var(--rule);text-decoration:none;color:var(--t)}
+.it:hover .nm{color:var(--link);text-decoration:underline}
+.it .nm{font-size:18px;font-weight:700;line-height:1.35}
+.it .rs{grid-row:span 2;font-size:28px;font-weight:700;text-align:right;line-height:1;font-variant-numeric:tabular-nums}
+.it .rs small{display:block;font-size:11px;color:var(--t3);font-weight:400;margin-top:4px;white-space:nowrap}
+.it .ind{font-size:14px;line-height:1.65;color:var(--t2)}
+.it .ind i{font-style:normal;color:var(--c);font-weight:700;margin-right:4px}
+.it .meta{grid-column:1/-1;font-size:12px;color:var(--t3);display:flex;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.up{color:var(--red)}.dn{color:var(--cta)}
+.empty{font-size:14px;color:var(--t2);padding:14px 0;border-top:1px solid var(--rule)}
+.share{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;align-items:start}
+canvas{width:100%;height:auto;aspect-ratio:1080/1350;border:1px solid var(--rule);display:block}
+.share p{font-size:14px;line-height:1.65;color:var(--t2);margin:0 0 14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+footer{background:#fff;border-top:1px solid var(--rule);padding:20px 0 28px;font-size:12px;line-height:1.65;color:var(--t3)}
+footer p{margin:0 0 6px}
+footer .cp{color:#143A65;font-weight:700}
+@media(max-width:1024px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.top,.cols,.share{grid-template-columns:minmax(0,1fr)}.list{grid-template-columns:minmax(0,1fr)}.mast nav{display:none}.mast{justify-content:space-between}h1{font-size:22px}.share canvas{max-width:380px}
+.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:2px 0;display:flex;gap:12px}.stack td::before{content:attr(data-l);flex:none;width:6.5em;color:var(--t3);font-size:12px}.stack td.n{text-align:left}}
+@media(max-width:480px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap mast">
+  <a class="logo" href="#top"><b>오행</b> 마켓 브리핑</a>
+  <nav aria-label="섹션"><a href="#dist">오행 분포</a><a href="#map">업종 매핑</a><a href="#stocks">종목</a><a href="#share">자랑 카드</a></nav>
+  <a class="btn or" href="#share">자랑 카드 만들기</a>
+</div></header>
+
+<main class="wrap" id="top">
+  <div class="top">
+    <div>
+      <p class="kick">마켓 × 사주 <span class="pill" id="datePill">기준일 확인 중</span></p>
+      <h1 id="headline">사주의 부족한 오행을 채울 강한 종목</h1>
+      <p class="ex" id="excerpt">생년월일시로 오행을 세고, 부족한 기운의 업종에서 코스피 상대강도(RS) 80점 초과 종목을 골랐습니다.</p>
+      <form id="f" autocomplete="off">
+        <label class="fld"><span>이름 (카드용)</span><input type="text" id="f-name" maxlength="12" placeholder="홍길동"></label>
+        <div class="fld"><div class="lh"><span>역법</span><label class="chk"><input type="checkbox" id="f-leap" disabled>윤달</label></div>
+          <div class="seg" role="radiogroup" aria-label="양력 음력"><label><input type="radio" name="cal" id="f-solar" value="solar" checked>양력</label><label><input type="radio" name="cal" id="f-lunar" value="lunar">음력</label></div></div>
+        <div class="fld"><span>생년월일</span><div class="ymd"><input type="number" id="f-y" min="1900" max="2099" inputmode="numeric" aria-label="태어난 해"><select id="f-m" aria-label="태어난 달"></select><select id="f-d" aria-label="태어난 날짜"></select></div></div>
+        <div class="fld"><div class="lh"><span>태어난 시간</span><label class="chk"><input type="checkbox" id="f-notime">모름</label></div><input type="time" id="f-time" aria-label="태어난 시간"></div>
+      </form>
+      <p class="note" id="msg"></p>
+    </div>
+    <aside>
+      <h2>채워 줄 종목 TOP 3</h2>
+      <ol class="rank" id="rank"></ol>
+      <div class="srcbox" id="src">점수 데이터를 불러오는 중입니다.</div>
+    </aside>
+  </div>
+
+  <section class="sec" id="dist">
+    <h2>오행 분포 <span class="tag">재미로 보는 거예요</span></h2>
+    <div class="cols">
+      <div class="chart"><p class="cap"><span>사주 여덟 글자 중 오행별 개수</span><span>단위: 글자</span></p><div id="bars"></div><div class="axis"><span></span><span><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i></span><span></span></div></div>
+      <div><div class="pls" id="pls"></div><div class="verdict" id="verdict"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="map">
+    <h2>오행·업종 매핑 <span class="tag">KRX-DESC 업종 기준</span></h2>
+    <div class="tbl"><table class="stack"><thead><tr><th>오행</th><th>성질</th><th>대표 업종</th><th>KRX 업종</th><th>RS 80 초과</th></tr></thead><tbody id="maps"></tbody></table></div>
+  </section>
+
+  <section class="sec" id="stocks">
+    <h2>채워 줄 업종의 강한 종목 <span class="pill">실제 주식 데이터</span></h2>
+    <div id="groups"></div>
+  </section>
+
+  <section class="sec" id="share">
+    <h2>단톡방 자랑 카드</h2>
+    <div class="share">
+      <canvas id="cv" width="1080" height="1350" role="img" aria-label="단톡방 자랑 카드"></canvas>
+      <div><p>이름, 부족한 오행, 그 기운을 채울 강한 종목 TOP 3를 한 장에 담았습니다. 그림으로 저장해 단톡방에 올리거나 링크를 보내세요.</p>
+        <div class="btns"><button class="btn or lg" type="button" id="save">그림으로 저장</button><button class="btn nv lg" type="button" id="copy">링크 복사</button></div>
+        <p class="note" id="shareMsg" aria-live="polite"></p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>사주는 재미로 보는 것</b>이며, 오행과 업종의 짝은 전통 오행 분류를 이 사이트가 나름대로 정리한 것입니다. 종목 정보는 투자 권유가 아니며 투자 판단의 책임은 본인에게 있습니다.</p>
+  <p id="fsrc">상대강도: <a href="https://dalinaum.github.io/rs/">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔고, 그 사이트의 코드는 쓰지 않았습니다.</p>
+  <p>사주 계산 <a href="https://github.com/golbin/ssaju">ssaju</a> v0.2.0 (MIT) · 업종 <a href="https://github.com/FinanceData/FinanceDataReader">FinanceDataReader</a> KRX-DESC (MIT) · <a href="myeongsik.html">자세한 사주 명식</a></p>
+  <p class="cp">오행 마켓 브리핑 · 디자인 시안 1 (신문형)</p>
+</div></footer>
+
+<script type="module">
+import { $, esc, E, ELS, MIN_RS, boot, drawCard, pillarsHTML, industriesHTML, lackSentence, chg, chartUrl, kdate, extraNote } from "./js/core.js";
+{
+const COL = { 목: "#2e8b57", 화: "#d0402b", 토: "#d9a400", 금: "#8c8c8c", 수: "#0068BC" };
+const SYS = '-apple-system,"system-ui","Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const T = { bg: "#fff", ink: "#333", mute: "#757575", line: "#e2e2e2", col: COL, head: SYS, body: SYS, headW: 700, band: "rule", footer: "#003E70", footerInk: "#fff", kicker: "오행 마켓 브리핑" };
+const item = (s, D) => `<a class="it ${E[s.el].cls}" href="${esc(chartUrl(D, s))}" target="_blank" rel="noopener">
+  <div class="nm">${esc(s.n)}</div><div class="rs">${s.rs}<small>RS ${chg(s)}</small></div>
+  <div class="ind"><i>${E[s.el].h}</i>${esc(s.i)}${s.pf ? " (보통주 업종)" : ""}</div>
+  <div class="meta"><span>${esc(s.c)}${s.pf ? " 우선주" : ""}</span><span>1년 ${esc(s.y)}</span><span>종가 ${esc(s.p)}원</span></div></a>`;
+function render(st) {
+  const { last, DATA, groups, top3, extra } = st; if (!last) return;
+  const { v, cnt, lack } = last, e0 = E[lack[0]];
+  const who = v.name ? `${v.name}님 사주` : "이 사주";
+  const n = groups.reduce((t, g) => t + g.list.length, 0);
+  $("headline").innerHTML = top3[0]
+    ? `${esc(who)}에 없는 ${lack.map(k => E[k].h).join("·")}, ${esc(e0.words.split(",")[0])} 업종이 채운다 — RS ${top3[0].rs} ${esc(top3[0].n)} 선두`
+    : `${esc(who)}에 부족한 ${lack.map(k => E[k].h).join("·")}, 채워 줄 업종을 찾는 중`;
+  $("excerpt").textContent = DATA ? `${lackSentence(last)} 이 기운의 업종에서 코스피 상대강도(RS) ${MIN_RS}점을 넘는 종목 ${n}개를 골랐습니다. 점수는 ${kdate(DATA.rs.date)} 기준입니다.` : "생년월일시로 오행을 세고, 부족한 기운의 업종에서 강한 종목을 고릅니다.";
+  $("pls").innerHTML = pillarsHTML(last);
+  $("bars").innerHTML = ELS.map(e => `<div class="bar ${e.cls}${lack.includes(e.k) ? " low" : ""}"><b><i>${e.h}</i>${e.k}${lack.includes(e.k) ? " 부족" : ""}</b><div class="track"><i style="width:${Math.min(cnt[e.k], 4) / 4 * 100}%"></i></div><span class="n">${cnt[e.k]}</span></div>`).join("");
+  $("verdict").innerHTML = `<p class="lead ${e0.cls}">부족한 기운: <i>${lack.map(k => `${E[k].h}(${k})`).join("·")}</i></p><p>${esc(lackSentence(last))}</p><small>${lack.map(k => `${E[k].h} ${esc(E[k].why)}`).join("<br>")}</small>`;
+  if (st.dataError) { $("src").innerHTML = `<span class="err">점수 데이터를 불러오지 못했습니다: ${esc(st.dataError)}</span>`; return; }
+  if (!DATA) return;
+  $("datePill").textContent = `${kdate(DATA.rs.date)} 기준`;
+  $("src").innerHTML = `<b>점수 기준일 ${esc(kdate(DATA.rs.date))}</b><br>출처: <a href="${esc(DATA.rs.url)}" target="_blank" rel="noopener">${esc(DATA.rs.title)}</a> (달리나음의 코스피 상대 강도)<br>업종: <a href="${esc(DATA.desc.url)}" target="_blank" rel="noopener">FinanceDataReader KRX-DESC ${esc(DATA.desc.date)}</a><br>코스피 ${DATA.stocks.length}종목 중 RS ${MIN_RS}점 초과 ${DATA.n80}종목`;
+  $("rank").innerHTML = top3.length ? top3.map((s, i) => `<li class="${E[s.el].cls}"><span class="no">${i + 1}</span><span><a href="${esc(chartUrl(DATA, s))}" target="_blank" rel="noopener">${esc(s.n)}</a><small>${E[s.el].h} ${esc(s.i)}</small></span><span class="rs">${s.rs}<small>RS ${chg(s)}</small></span></li>`).join("") : `<li><span></span><span>해당 종목이 없습니다.</span><span></span></li>`;
+  const on = new Set(groups.map(g => g.k));
+  $("maps").innerHTML = ELS.map(e => { const x = industriesHTML(DATA, e.k); return `<tr class="${e.cls}${on.has(e.k) ? " on" : ""}"><td data-l="오행"><b><i>${e.h}</i>${e.k}${lack.includes(e.k) ? " (부족)" : ""}</b></td><td data-l="성질">${esc(e.why)}</td><td data-l="대표 업종">${esc(e.words)}</td><td data-l="KRX 업종"><details${on.has(e.k) ? " open" : ""}><summary>${x.n}개 보기</summary>${x.list}</details></td><td class="n" data-l="RS 80 초과">${x.strong}종목</td></tr>`; }).join("");
+  $("groups").innerHTML = groups.map(g => { const e = E[g.k]; return `<div class="gh"><h3>${e.h} ${e.k} 업종 · RS ${MIN_RS}점 초과 ${g.list.length}종목</h3><span>${esc(extraNote(extra, g.k))} 점수 높은 순 · 종목을 누르면 출처 사이트의 차트가 열립니다</span></div>` + (g.list.length ? `<div class="list">${g.list.map(s => item(s, DATA)).join("")}</div>` : `<p class="empty">${e.k}(${e.h}) 업종에는 RS ${MIN_RS}점을 넘는 코스피 종목이 없습니다.</p>`); }).join("") + (DATA.unmapped.length ? `<p class="note">어느 오행에도 넣지 않은 업종: ${DATA.unmapped.map(esc).join(", ")}</p>` : "");
+  $("fsrc").innerHTML = `상대강도 ${esc(DATA.rs.date)} 기준: <a href="${esc(DATA.rs.url)}">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔고, 그 사이트의 코드는 쓰지 않았습니다. 업종: KRX-DESC ${esc(DATA.desc.date)}.`;
+}
+boot({ render, card: st => drawCard($("cv"), st, T) });
+}
+</script>
+</body>
+</html>

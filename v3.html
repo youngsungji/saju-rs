@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 오행 다이어리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+/* VOICE friendly, chatty: a daily diary page (after the Hobonichi DESIGN.md)
+   IDEA your chart as a habit tracker: five rows of eight dots, filled by the characters you have
+   PICTURE an 8px-framed "오늘 나에게 없는 것" card with a big sticker circle; dot rows; rounded stock stickers
+   COLOUR text #3e3e3e (never pure black), white base, multicolour element stickers with pale grounds; CTA pills light-blue and green
+   TYPE Noto Sans KR 400/700, letter-spacing .05em, body line-height 1.9
+   LAYOUT single centred column (max 960), rounded 12px cards, no shadows */
+:root{color-scheme:light;--ink:#3e3e3e;--mute:#7a7a7a;--line:#e6e6e6;--sky:#dbf2ff;--sky-ink:#005588;--leaf:#5dae64;--leaf-ink:#f3fff4;
+--wood:#5dae64;--fire:#e8553a;--earth:#d9c21e;--metal:#a0a0a0;--water:#4fa3e0;
+--wood-p:#eaf7eb;--fire-p:#ffe8e1;--earth-p:#fff8cc;--metal-p:#f0f0f0;--water-p:#dbf2ff;--yellow:#fff26b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#fff}
+body{color:var(--ink);font:400 16px/1.9 "Noto Sans KR","Hiragino Kaku Gothic ProN","Malgun Gothic",sans-serif;letter-spacing:.05em;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--sky-ink)}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.5}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+.wood{--c:var(--wood);--p:var(--wood-p)}.fire{--c:var(--fire);--p:var(--fire-p)}.earth{--c:var(--earth);--p:var(--earth-p)}.metal{--c:var(--metal);--p:var(--metal-p)}.water{--c:var(--water);--p:var(--water-p)}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header{padding:18px 0;border-bottom:2px dotted var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+.dots5{display:flex;gap:4px}.dots5 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 24px;border-radius:999px;border:0;font:700 15px/1 "Noto Sans KR",sans-serif;letter-spacing:.05em;text-decoration:none;cursor:pointer;white-space:nowrap}
+.pill.sky{background:var(--sky);color:var(--sky-ink)}
+.pill.leaf{background:var(--leaf);color:var(--leaf-ink)}
+.pill.line{background:#fff;border:2px solid var(--ink);color:var(--ink)}
+.pill:hover{filter:brightness(.96)}
+:focus-visible{outline:3px solid var(--water);outline-offset:3px}
+.intro{text-align:center;padding:56px 0 32px}
+.intro .day{display:inline-block;background:var(--yellow);padding:2px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.intro h1{margin:14px 0 8px}
+.intro p{margin:0 auto;max-width:560px;color:var(--mute)}
+.formcard{border:2px solid var(--line);border-radius:12px;padding:24px;margin:8px 0 48px}
+form{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:16px 20px;align-items:end}
+.fld{display:grid;gap:4px}
+.fld>span,.lh>span{font-size:13px;color:var(--mute);font-weight:700}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:6px}
+input,select,button{font:inherit;letter-spacing:.03em;color:var(--ink)}
+input[type=text],input[type=number],input[type=time],select{height:46px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:#fff;width:100%;font-size:16px}
+input:focus,select:focus{outline:none;border-color:var(--water)}
+input:disabled{background:#f6f6f6;color:#aaa}
+.seg{display:flex;height:46px;background:#f3f3f3;border-radius:999px;padding:4px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;border-radius:999px;cursor:pointer;font-size:15px}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:#fff;color:var(--sky-ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--sky)}
+.seg label:has(input:focus-visible){outline:3px solid var(--water)}
+.ymd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+.chk{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--leaf)}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0}
+.err{color:var(--fire)}
+.tag{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.tag.fun{background:var(--yellow);color:var(--ink)}
+.tag.real{background:var(--ink);color:#fff}
+.part{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:64px 0 18px}
+.part::after{content:"";flex:1;border-top:2px dotted var(--line);min-width:40px}
+/* featured: 8px frame */
+.feat{border:8px solid var(--ink);border-radius:24px;padding:32px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center}
+.sticker{width:180px;height:180px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;text-align:center;line-height:1.1;transform:rotate(-6deg)}
+.sticker b{display:block;font-size:84px}
+.sticker span{font-size:15px;font-weight:700}
+.feat h2{font-size:26px}
+.feat p{margin:8px 0 0}
+.feat .why{color:var(--mute);font-size:14px}
+/* tracker */
+.tracker{border:2px solid var(--line);border-radius:12px;padding:20px 24px;margin-top:20px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 40px;align-items:center;gap:12px;padding:8px 0;border-bottom:2px dotted var(--line)}
+.row:last-of-type{border-bottom:0}
+.row .nm{font-weight:700;display:flex;align-items:center;gap:6px}
+.row .nm b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--p);color:var(--c);font-size:16px}
+.track{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;max-width:400px}
+.track i{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line)}
+.track i.on{border:0;background:var(--c)}
+.row .ct{font-weight:700;text-align:right;color:var(--c)}
+.row.lack{background:var(--p);border-radius:10px;padding-left:10px;padding-right:10px;border-bottom-color:transparent}
+.pls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pls span{background:#f6f6f6;border-radius:999px;padding:2px 14px;font-size:14px}
+.pls b{margin-left:4px}
+/* stocks */
+.src{font-size:14px;color:var(--mute);margin:0 0 8px}
+.gh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:28px 0 14px}
+.gh span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:2px;background:var(--p);border-radius:12px;padding:20px 20px 16px;color:var(--ink);text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card .rs{position:absolute;top:14px;right:14px;width:64px;height:64px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;text-align:center;line-height:1;font-weight:700;font-size:26px}
+.card .rs small{display:block;font-size:10px;margin-top:-10px}
+.card .cd{font-size:12px;color:var(--mute)}
+.card .nm{font-size:18px;font-weight:700;padding-right:70px;line-height:1.5}
+.card .ind{font-size:13px;margin-top:6px}
+.card .ind b{color:var(--c)}
+.card .pr{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ft{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:2px dotted rgb(0 0 0/.1);font-size:13px;font-variant-numeric:tabular-nums}
+.up{color:var(--fire)}.dn{color:var(--water)}
+.empty{background:#f6f6f6;border-radius:12px;padding:20px;color:var(--mute)}
+/* mapping */
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.map{border:2px solid var(--line);border-radius:12px;padding:18px 20px}
+.map.on{border-color:var(--c);background:var(--p)}
+.map h3{display:flex;align-items:center;gap:10px}
+.map h3 b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;font-size:19px}
+.map p{margin:6px 0;font-size:14px}
+.map details{font-size:14px}
+.map summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--sky-ink);font-weight:700}
+.map ul{margin:4px 0 0;padding-left:18px;columns:2;column-gap:24px}
+.map li{break-inside:avoid}
+.map em{font-style:normal;color:var(--mute)}
+/* share */
+.share{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:40px;align-items:center;background:var(--sky);border-radius:24px;padding:32px;margin-bottom:64px}
+canvas{width:100%;height:auto;aspect-ratio:1080/1350;display:block;border-radius:16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+footer{border-top:2px dotted var(--line);padding:32px 0 48px;font-size:13px;color:var(--mute);line-height:1.8}
+footer p{margin:0 0 6px}
+@media(max-width:860px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ymdf{grid-column:1/-1}}
+@media(max-width:720px){.wrap{padding:0 16px}h1{font-size:24px}.intro{padding:36px 0 20px}.feat{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:24px 18px}.sticker{width:140px;height:140px}.sticker b{font-size:64px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.maps{grid-template-columns:minmax(0,1fr)}.share{grid-template-columns:minmax(0,1fr);padding:20px}.share canvas{max-width:360px;margin:0 auto}.formcard{padding:16px}.row{grid-template-columns:60px minmax(0,1fr) 28px;gap:8px}}
+@media(max-width:480px){form{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:minmax(0,1fr)}.map ul{columns:1}header .pill{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#top"><span class="dots5"><i class="wood"></i><i class="fire"></i><i class="earth"></i><i class="metal"></i><i class="water"></i></span>오늘의 오행 다이어리</a>
+  <a class="pill sky" href="#share">자랑 카드 만들기</a>
+</div></header>
+
+<main class="wrap" id="top">
+  <div class="intro">
+    <span class="day" id="today">오늘</span>
+    <h1>나에게 없는 기운, 오늘 채워 볼까요?</h1>
+    <p>생일과 태어난 시간을 적으면 여덟 글자를 다섯 가지 기운으로 나눠 동그라미로 칠해 드려요. 비어 있는 기운의 업종에서 요즘 힘센 코스피 종목도 같이 찾아요.</p>
+  </div>
+  <div class="formcard">
+    <form id="f" autocomplete="off">
+      <label class="fld"><span>이름 (자랑 카드용)</span><input type="text" id="f-name" maxlength="12" placeholder="홍길동"></label>
+      <div class="fld"><div class="lh"><span>달력</span><label class="chk"><input type="checkbox" id="f-leap" disabled>윤달</label></div>
+        <div class="seg" role="radiogroup" aria-label="양력 음력"><label><input type="radio" name="cal" id="f-solar" value="solar" checked>양력</label><label><input type="radio" name="cal" id="f-lunar" value="lunar">음력</label></div></div>
+      <div class="fld ymdf"><span>태어난 날</span><div class="ymd"><input type="number" id="f-y" min="1900" max="2099" inputmode="numeric" aria-label="태어난 해"><select id="f-m" aria-label="태어난 달"></select><select id="f-d" aria-label="태어난 날짜"></select></div></div>
+      <div class="fld"><div class="lh"><span>태어난 시간</span><label class="chk"><input type="checkbox" id="f-notime">모름</label></div><input type="time" id="f-time" aria-label="태어난 시간"></div>
+    </form>
+    <p class="note" id="msg"></p>
+  </div>
+
+  <div class="part"><h2>오늘 나에게 없는 것</h2><span class="tag fun">재미로 보는 거예요</span></div>
+  <section class="feat" id="feat">
+    <div class="sticker" id="stk"></div>
+    <div><h2 id="ft"></h2><p id="fp"></p><p class="why" id="fw"></p></div>
+  </section>
+  <section class="tracker" aria-label="오행 개수">
+    <div id="rows"></div>
+    <div class="pls" id="pls"></div>
+  </section>
+
+  <div class="part" id="stocks"><h2 id="st">채워 줄 종목</h2><span class="tag real">실제 주식 데이터</span></div>
+  <p class="src" id="src">점수 데이터를 불러오는 중이에요.</p>
+  <div id="groups"></div>
+
+  <div class="part" id="map"><h2>오행과 업종, 이렇게 짝지었어요</h2></div>
+  <p class="src">KRX-DESC에 적힌 업종 이름을 보고 다섯 기운 중 하나에 넣었어요. 칸을 펼치면 업종마다 RS 80점 넘는 종목 수 / 전체 종목 수가 보여요.</p>
+  <div class="maps" id="maps"></div>
+
+  <div class="part" id="share"><h2>단톡방 자랑 카드</h2></div>
+  <section class="share">
+    <canvas id="cv" width="1080" height="1350" role="img" aria-label="단톡방 자랑 카드"></canvas>
+    <div>
+      <h2>저장해서 올려 보세요!</h2>
+      <p>이름, 나에게 없는 기운, 그걸 채워 줄 강한 종목 TOP 3를 한 장에 담았어요.</p>
+      <div class="btns"><button class="pill leaf" type="button" id="save">그림으로 저장</button><button class="pill line" type="button" id="copy">링크 복사</button></div>
+      <p class="note" id="shareMsg" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>사주는 재미로 보는 거예요. 오행과 업종의 짝은 이 사이트가 전통 오행 분류를 나름대로 정리한 것이고, 종목 정보는 투자 권유가 아니에요.</p>
+  <p id="fsrc">상대강도는 <a href="https://dalinaum.github.io/rs/">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔어요. 그 사이트의 코드는 쓰지 않았어요.</p>
+  <p>사주 계산 <a href="https://github.com/golbin/ssaju">ssaju</a> (MIT) · 업종 <a href="https://github.com/FinanceData/FinanceDataReader">FinanceDataReader</a> KRX-DESC (MIT) · <a href="myeongsik.html">자세한 사주 명식</a> · 디자인 시안 3 (다이어리형)</p>
+</div></footer>
+
+<script type="module">
+import { $, esc, E, ELS, EL, PK, MIN_RS, boot, drawCard, industriesHTML, lackSentence, chg, chartUrl, extraNote, josa } from "./js/core.js";
+{
+const COL = { 목: "#5dae64", 화: "#e8553a", 토: "#d9c21e", 금: "#a0a0a0", 수: "#4fa3e0" };
+const PALE = { 목: "#eaf7eb", 화: "#ffe8e1", 토: "#fff8cc", 금: "#f0f0f0", 수: "#dbf2ff" };
+const SANS = '"Noto Sans KR",sans-serif';
+const T = { bg: "#fff", ink: "#3e3e3e", mute: "#7a7a7a", line: "#e6e6e6", col: COL, pale: PALE, head: SANS, body: SANS, headW: 700, band: "pale", frame: 14, radius: 40, outer: "#dbf2ff", footer: "#3e3e3e", footerInk: "#fff", kicker: "오늘의 오행 다이어리" };
+const W = ["일", "월", "화", "수", "목", "금", "토"], d = new Date();
+$("today").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 ${W[d.getDay()]}요일`;
+const card = (s, D) => `<a class="card ${E[s.el].cls}" href="${esc(chartUrl(D, s))}" target="_blank" rel="noopener">
+  <span class="rs">${s.rs}<small>RS</small></span>
+  <span class="cd">${esc(s.c)}${s.pf ? " · 우선주" : ""}</span><span class="nm">${esc(s.n)}</span>
+  <span class="ind"><b>${E[s.el].h}</b> ${esc(s.i)}${s.pf ? " (보통주 업종)" : ""}</span>${s.pr ? `<span class="pr" title="${esc(s.pr)}">${esc(s.pr)}</span>` : ""}
+  <span class="ft"><span>지난주보다 ${chg(s)}</span><span>1년 ${esc(s.y)}</span></span></a>`;
+function render(st) {
+  const { last, DATA, groups, extra } = st; if (!last) return;
+  const { v, r, cnt, lack, total } = last, e0 = E[lack[0]];
+  $("feat").className = `feat ${e0.cls}`;
+  $("stk").innerHTML = `<div><b>${lack.map(k => E[k].h).join("")}</b><span>${lack.join("·")} 기운</span></div>`;
+  $("ft").textContent = `${v.name ? v.name + "님에게" : "나에게"} 없는 건 ${lack.join("·")} 기운!`;
+  $("fp").textContent = `${lackSentence(last)} 그래서 ${lack.join("·")}의 업종에서 힘센 종목을 찾아봤어요.`;
+  $("fw").innerHTML = lack.map(k => `${E[k].k}(${E[k].h}) — ${esc(E[k].why)}`).join("<br>");
+  $("rows").innerHTML = ELS.map(e => `<div class="row ${e.cls}${lack.includes(e.k) ? " lack" : ""}"><span class="nm"><b>${e.h}</b>${e.k}</span>
+    <span class="track">${Array.from({ length: total }, (_, i) => `<i${i < cnt[e.k] ? ' class="on"' : ""}></i>`).join("")}</span><span class="ct">${cnt[e.k]}</span></div>`).join("");
+  $("rows").setAttribute("aria-label", ELS.map(e => `${e.k} ${cnt[e.k]}개`).join(", "));
+  $("pls").innerHTML = PK.map(([k, lb]) => k === "hour" && v.notime ? `<span>${lb}주<b>모름</b></span>` : `<span>${lb}주<b>${esc(r.pillarDetails[k].stem + r.pillarDetails[k].branch)}</b></span>`).join("");
+  $("st").textContent = `${lack.join("·")} 기운을 채워 줄 종목`;
+  if (st.dataError) { $("src").innerHTML = `<span class="err">점수 데이터를 불러오지 못했어요: ${esc(st.dataError)}</span>`; return; }
+  if (!DATA) return;
+  $("src").innerHTML = `📅 ${esc(DATA.rs.date.replace(/-/g, "."))} 기준 · 출처 <a href="${esc(DATA.rs.url)}" target="_blank" rel="noopener">${esc(DATA.rs.title)}</a> (달리나음의 코스피 상대 강도) · 업종 <a href="${esc(DATA.desc.url)}" target="_blank" rel="noopener">FinanceDataReader KRX-DESC</a> · 코스피 ${DATA.stocks.length}종목 중 RS ${MIN_RS}점 넘는 건 ${DATA.n80}종목`;
+  const on = new Set(groups.map(g => g.k));
+  $("groups").innerHTML = groups.map(g => { const e = E[g.k]; return `<div class="gh"><h3>${e.h} ${e.k}의 업종에서 ${g.list.length}종목</h3><span>${esc(extraNote(extra, g.k))} RS ${MIN_RS}점 초과 · 점수 높은 순</span></div>` + (g.list.length ? `<div class="grid">${g.list.map(s => card(s, DATA)).join("")}</div>` : `<p class="empty">${e.k}(${e.h}) 업종에는 RS ${MIN_RS}점 넘는 코스피 종목이 없어요.</p>`); }).join("") + (DATA.unmapped.length ? `<p class="note">어느 오행에도 넣지 않은 업종: ${DATA.unmapped.map(esc).join(", ")}</p>` : "");
+  $("maps").innerHTML = ELS.map(e => { const x = industriesHTML(DATA, e.k); return `<div class="map ${e.cls}${on.has(e.k) ? " on" : ""}"><h3><b>${e.h}</b>${e.k}</h3><p>${esc(e.why)}</p><p style="color:var(--mute)">${esc(e.words)}</p><details${on.has(e.k) ? " open" : ""}><summary>업종 ${x.n}개 · RS 80 초과 ${x.strong}종목</summary>${x.list}</details></div>`; }).join("");
+  $("fsrc").innerHTML = `상대강도(${esc(DATA.rs.date)} 기준)는 <a href="${esc(DATA.rs.url)}">달리나음의 코스피 상대 강도</a>에 공개된 표의 숫자만 읽어 왔어요. 그 사이트의 코드는 쓰지 않았어요. 업종은 KRX-DESC ${esc(DATA.desc.date)}.`;
+}
+boot({ render, card: st => drawCard($("cv"), st, T) });
+}
+</script>
+</body>
+</html>
